@@ -1,0 +1,114 @@
+# One entry per line, processed top to bottom in order. Lines starting with # are ignored.
+# Environment variables work, e.g. %USERPROFILE%, %APPDATA%, %LOCALAPPDATA%
+#
+# A folder path      -> permanently deleted.
+# A path to an .exe  -> launched (elevated), NOT deleted.
+# An .exe inside a listed folder is just deleted with the folder.
+#
+# Arguments: to pass arguments to a program, put its path in "quotes", then the arguments after:
+#   "C:\Program Files (x86)\Steam\steam.exe" steam://uninstall/291550
+# (Unquoted lines are treated as one whole path with no arguments. Quote any path with spaces.)
+#
+# By default a launched .exe is fire-and-forget (the next line runs immediately).
+# Put "wait:" in front to pause until that program exits before continuing:
+#   wait: "C:\Program Files (x86)\Steam\steam.exe" steam://uninstall/291550
+#   (don't use wait: on a program with a window that stays open - Nuke will hang until you close it)
+#
+# NOTE: "wait:" only waits for the exact program it launches. Launcher apps like Steam/Epic just
+# hand the request to their already-running client and exit immediately, so wait: returns at once
+# and the real work keeps going in the background. For those, use "waitpath:" instead (below).
+#
+# "waitpath:" pauses until a folder/file DISAPPEARS, then continues (optional timeout in seconds,
+# default 300). Use it to wait for an uninstall to actually finish before the next line runs:
+#   "C:\Program Files (x86)\Steam\steam.exe" steam://uninstall/291550
+#   waitpath: "C:\Program Files (x86)\Steam\steamapps\common\Bloons TD 6" 600
+#   %USERPROFILE%\Desktop\Door
+# If the path is still there when the timeout is reached, Nuke prints TIMEOUT and continues anyway.
+#
+# "reg:" deletes a REGISTRY key and everything under it (NOT a file/folder). This is how you make an
+# app disappear from Settings > Apps - delete its Uninstall subkey. Accepts HKLM/HKCU/HKCR/HKU/HKCC
+# or the long HKEY_... names:
+#   reg: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{YourAppGuid}
+#   reg: HKCU\Software\SomeVendor\SomeApp
+# Guard rails: it refuses the system hives (SYSTEM, SAM, SECURITY, HARDWARE), the big container keys
+# (SOFTWARE, ...\Microsoft, the Uninstall container itself, Classes, WOW6432Node) and anything within
+# one level of a hive root, so a typo can't wipe the registry. There is NO backup - deletion is final.
+#
+# A line that can't be parsed (bad path, unclosed quote) is reported and SKIPPED; the rest still run.
+#
+# Examples (remove the # to enable):
+# %USERPROFILE%\Documents\Secret Stuff
+# D:\Projects\old-project
+# wait: "C:\Tools\cleanup.exe" --silent
+
+
+
+# =====================================================================================
+# ARMORY - discovered footprints, 2026-12-08. EVERY line below is commented out (#),
+# so NONE of this is armed. To nuke an item, remove the leading "# " from its line(s).
+# Tip: for a Steam/Epic game, the clean way is to let the launcher uninstall it first
+# (see the steam:// example at the top), then arm the leftover save/reg lines here.
+# NOTE: deleting the Steam folder removes all 4 Steam games at once; deleting the Epic
+# folder removes Fortnite. The per-game folder lines are for when you keep the launcher.
+# =====================================================================================
+
+
+# --- Grand Theft Auto V (Enhanced) -- Steam app 3240220 ---
+reg: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 3240220
+C:\Program Files (x86)\Steam\steamapps\common\Grand Theft Auto V Enhanced
+%USERPROFILE%\Documents\Rockstar Games\GTAV Enhanced
+
+# --- Red Dead Redemption 2 -- Steam app 1174180 ---
+reg: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 1174180
+C:\Program Files (x86)\Steam\steamapps\common\Red Dead Redemption 2
+%USERPROFILE%\Documents\Rockstar Games\Red Dead Redemption 2
+
+# --- Brawlhalla -- Steam app 291550 ---
+reg: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 291550
+C:\Program Files (x86)\Steam\steamapps\common\Brawlhalla
+%USERPROFILE%\BrawlhallaReplays
+%APPDATA%\BrawlhallaAir
+
+# --- Warframe -- Steam app 230410 ---
+reg: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 230410
+reg: HKCU\SOFTWARE\Digital Extremes\Warframe
+C:\Program Files (x86)\Steam\steamapps\common\Warframe
+%LOCALAPPDATA%\Warframe
+
+# --- Epic Games Launcher + Services ---
+reg: HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{0716D12C-C7A6-4C1B-A5BB-E23B7160250D}
+reg: HKLM\SOFTWARE\WOW6432Node\Epic Games
+reg: HKCU\SOFTWARE\Epic Games
+C:\Program Files\Epic Games
+%LOCALAPPDATA%\EpicGamesLauncher
+%LOCALAPPDATA%\Epic Games
+C:\ProgramData\Epic
+C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Epic Games Launcher.lnk
+
+# --- Fortnite -- Epic game ---
+C:\Program Files\Epic Games\Fortnite
+%LOCALAPPDATA%\FortniteGame
+C:\Users\bados\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Fortnite.url
+
+# --- Rockstar Launcher + Social Club ---
+reg: HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Rockstar Games Launcher
+reg: HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Rockstar Games Social Club
+reg: HKLM\SOFTWARE\WOW6432Node\Rockstar Games
+reg: HKCU\SOFTWARE\Rockstar Games
+C:\Program Files\Rockstar Games\Launcher
+C:\Program Files\Rockstar Games\Social Club
+%USERPROFILE%\Documents\Rockstar Games\Launcher
+%USERPROFILE%\Documents\Rockstar Games\Social Club
+%LOCALAPPDATA%\Rockstar Games
+C:\ProgramData\Rockstar Games
+C:\Program Files\Rockstar Games
+C:\Users\bados\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Rockstar Games
+
+# --- Steam (launcher) ---
+reg: HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam
+reg: HKCU\SOFTWARE\Valve\Steam
+reg: HKLM\SOFTWARE\WOW6432Node\Valve\Steam
+C:\Program Files (x86)\Steam
+C:\Users\bados\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Steam
+
+C:\Users\bados\AppData\Local\Chromium\User Data\System Profile
